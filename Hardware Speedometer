@@ -1,0 +1,27 @@
+import RPi.GPIO as GPIO
+import time
+
+# Pin setup
+hall_sensor = 18
+GPIO.setmode(GPIO.BCM)
+GPIO.setup(hall_sensor, GPIO.IN, pull_up_down=GPIO.PUD_UP)
+
+wheel_circumference = 2.1  # in meters
+start_time = time.time()
+
+def calculate_speed(channel):
+    global start_time
+    # Time for one rotation
+    elapsed = time.time() - start_time
+    speed_mps = wheel_circumference / elapsed
+    speed_kmh = speed_mps * 3.6
+    print(f"Current Speed: {speed_kmh:.2f} km/h")
+    start_time = time.time()
+
+GPIO.add_event_detect(hall_sensor, GPIO.FALLING, callback=calculate_speed)
+
+try:
+    while True:
+        time.sleep(1)
+except KeyboardInterrupt:
+    GPIO.cleanup()
